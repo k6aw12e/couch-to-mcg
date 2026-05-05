@@ -1,0 +1,14 @@
+{
+  "name": "couch-to-mcg",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter @couch-to-mcg/web dev",
+    "build:web": "pnpm --filter @couch-to-mcg/web build",
+    "dev:mobile": "pnpm --filter @couch-to-mcg/mobile start",
+    "build:core": "pnpm --filter @couch-to-mcg/core build"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
