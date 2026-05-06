@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Couch to MCG — Marathon Training Tracker</title>
+<meta name="description" content="Cross-platform marathon training tracker for the Melbourne Half Marathon 2026. Built with React, React Native, and the Fader Engine.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏃</text></svg>">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg-card:#161b22;--bg-hover:#1c2333;
+  --border:#30363d;--text:#c9d1d9;--text-muted:#8b949e;--text-bright:#f0f6fc;
+  --emerald:#10b981;--emerald-glow:rgba(16,185,129,.15);
+  --amber:#f59e0b;--amber-glow:rgba(245,158,11,.15);
+  --blue:#3b82f6;--blue-glow:rgba(59,130,246,.15);
+  --purple:#a78bfa;--cyan:#22d3ee;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;
+  --mono:'SF Mono',SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+a{color:var(--emerald);text-decoration:none}
+a:hover{text-decoration:underline}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(13,17,23,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:.75rem 2rem;display:flex;align-items:center;justify-content:space-between}
+nav .logo{font-size:1.25rem;font-weight:700;color:var(--text-bright)}
+nav .links{display:flex;gap:1.5rem}
+nav .links a{color:var(--text-muted);font-size:.9rem;text-decoration:none;transition:color .2s}
+nav .links a:hover{color:var(--text-bright);text-decoration:none}
+nav .github{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:.4rem 1rem;color:var(--text-bright);font-size:.85rem}
+nav .github:hover{background:var(--bg-hover);border-color:var(--emerald)}
+
+.hero{padding:10rem 2rem 6rem;max-width:900px;margin:0 auto;text-align:center}
+.hero .badge{display:inline-block;background:var(--emerald-glow);border:1px solid rgba(16,185,129,.3);color:var(--emerald);border-radius:999px;padding:.35rem 1rem;font-size:.85rem;margin-bottom:1.5rem}
+.hero h1{font-size:3.5rem;font-weight:800;color:var(--text-bright);line-height:1.15;margin-bottom:1rem}
+.hero h1 span{background:linear-gradient(135deg,var(--emerald),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero .tagline{font-size:1.25rem;color:var(--text-muted);margin-bottom:2.5rem;max-width:600px;margin-left:auto;margin-right:auto}
+.hero .cta{display:inline-flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.hero .cta a{padding:.75rem 1.75rem;border-radius:8px;font-weight:600;font-size:.95rem;transition:all .2s}
+.hero .cta .primary{background:var(--emerald);color:#fff}
+.hero .cta .primary:hover{background:#059669;text-decoration:none}
+.hero .cta .secondary{background:var(--bg-card);border:1px solid var(--border);color:var(--text-bright)}
+.hero .cta .secondary:hover{border-color:var(--emerald);text-decoration:none}
+
+.stats{display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;margin-top:3rem;padding:2rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stats .stat{text-align:center}
+.stats .stat .num{font-size:2rem;font-weight:800;color:var(--text-bright)}
+.stats .stat .label{font-size:.85rem;color:var(--text-muted)}
+
+section{padding:6rem 2rem;max-width:1100px;margin:0 auto}
+section h2{font-size:2.25rem;font-weight:700;color:var(--text-bright);margin-bottom:.75rem;text-align:center}
+section .subtitle{text-align:center;color:var(--text-muted);margin-bottom:3rem;font-size:1.1rem}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.75rem;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--emerald);transform:translateY(-2px)}
+.card .icon{font-size:1.75rem;margin-bottom:.75rem}
+.card h3{font-size:1.1rem;font-weight:600;color:var(--text-bright);margin-bottom:.5rem}
+.card p{color:var(--text-muted);font-size:.9rem;line-height:1.6}
+
+.phase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem}
+.phase{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.75rem;position:relative;overflow:hidden}
+.phase::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.phase-base::before{background:var(--emerald)}
+.phase-strength::before{background:var(--amber)}
+.phase-taper::before{background:var(--blue)}
+.phase h3{font-size:1.15rem;font-weight:700;color:var(--text-bright);margin-bottom:.5rem}
+.phase .period{font-size:.85rem;color:var(--text-muted);margin-bottom:.75rem}
+.phase ul{padding-left:1.25rem;color:var(--text-muted);font-size:.9rem}
+.phase li{margin-bottom:.3rem}
+
+.code-block{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin:2rem 0;overflow-x:auto}
+.code-block pre{font-family:var(--mono);font-size:.85rem;line-height:1.8;color:var(--text);white-space:pre}
+.code-block .comment{color:var(--text-muted)}
+.code-block .cmd{color:var(--emerald)}
+
+.fader-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:2rem 0}
+.fader-param{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;text-align:center}
+.fader-param .label{font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
+.fader-param .bar-track{background:var(--border);border-radius:999px;height:8px;margin:.75rem 0;position:relative}
+.fader-param .bar-fill{height:100%;border-radius:999px;position:absolute;left:0;top:0}
+.fader-param .value{font-size:1.5rem;font-weight:800;color:var(--text-bright)}
+.fader-param .rationale{font-size:.8rem;color:var(--text-muted);margin-top:.5rem;line-height:1.5}
+.fill-emerald{background:var(--emerald)}
+.fill-amber{background:var(--amber)}
+.fill-blue{background:var(--blue)}
+.fill-purple{background:var(--purple)}
+.fill-cyan{background:var(--cyan)}
+
+.arch-diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:2rem;margin:2rem 0;font-family:var(--mono);font-size:.85rem;line-height:1.8;color:var(--text);overflow-x:auto}
+.arch-diagram .highlight{color:var(--emerald);font-weight:600}
+
+.comparison{width:100%;border-collapse:collapse;margin-top:1rem}
+.comparison th,.comparison td{text-align:left;padding:.75rem 1rem;border-bottom:1px solid var(--border)}
+.comparison th{color:var(--text-muted);font-size:.85rem;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.comparison td{font-size:.9rem}
+.comparison tr:hover{background:var(--bg-card)}
+
+.pills{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;margin:2rem 0}
+.pill{background:var(--bg-card);border:1px solid var(--border);border-radius:999px;padding:.5rem 1.25rem;font-size:.85rem;color:var(--text);display:flex;align-items:center;gap:.5rem}
+.pill .dot{width:8px;height:8px;border-radius:50%}
+.dot-green{background:var(--emerald)}
+.dot-blue{background:var(--blue)}
+.dot-amber{background:var(--amber)}
+
+.step-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.25rem;margin:2rem 0}
+.step{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.5rem;position:relative}
+.step .step-num{position:absolute;top:-.75rem;left:1rem;background:var(--emerald);color:#fff;width:1.75rem;height:1.75rem;border-radius:50%;line-height:1.75rem;text-align:center;font-size:.8rem;font-weight:700}
+.step h4{color:var(--text-bright);font-weight:600;margin-top:.5rem;margin-bottom:.5rem;font-size:1rem}
+.step p{color:var(--text-muted);font-size:.85rem;line-height:1.6}
+
+footer{border-top:1px solid var(--border);padding:3rem 2rem;text-align:center;color:var(--text-muted);font-size:.85rem}
+footer a{color:var(--text)}
+
+@media(max-width:768px){
+  nav{padding:.75rem 1rem}
+  nav .links{gap:1rem}
+  .hero h1{font-size:2.25rem}
+  .hero .tagline{font-size:1rem}
+  .stats{gap:1.5rem}
+  section{padding:4rem 1rem}
+  section h2{font-size:1.75rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🏃 Couch to MCG</div>
+  <div class="links">
+    <a href="#features">Features</a>
+    <a href="#fader">Fader Engine</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#quickstart">Quick Start</a>
+    <a href="https://github.com/k6aw12e/couch-to-mcg" class="github">GitHub ↗</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="badge">Open Source · Cross-Platform · Melbourne Half Marathon 2026</div>
+  <h1>From Couch to<br><span>MCG</span></h1>
+  <p class="tagline">A cross-platform marathon training tracker — built with the Fader Engine. Phased training plans, activity tracking, and local-first storage for web and mobile.</p>
+  <div class="cta">
+    <a href="#quickstart" class="primary">Get Started</a>
+    <a href="https://github.com/k6aw12e/couch-to-mcg" class="secondary">View on GitHub</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num">8</div><div class="label">Months to Race Day</div></div>
+    <div class="stat"><div class="num">3</div><div class="label">Training Phases</div></div>
+    <div class="stat"><div class="num">2</div><div class="label">Platforms (Web + Mobile)</div></div>
+    <div class="stat"><div class="num">0</div><div class="label">Cloud Dependencies</div></div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features">
+  <h2>Features</h2>
+  <p class="subtitle">Everything you need to train for a half marathon — nothing you don't.</p>
+  <div class="card-grid">
+    <div class="card">
+      <div class="icon">📅</div>
+      <h3>Phased Training Plan</h3>
+      <p>Auto-generated 3-phase schedule: Base Building → Strength & Power → Taper & Peak. Progressive overload built in.</p>
+    </div>
+    <div class="card">
+      <div class="icon">✅</div>
+      <h3>Activity Tracking</h3>
+      <p>Mark workouts complete, log distance, duration, notes, and effort rating. Track your progress over time.</p>
+    </div>
+    <div class="card">
+      <div class="icon">➕</div>
+      <h3>Custom Workouts</h3>
+      <p>Add your own activity types. Override scheduled workouts when life happens. The plan adapts to you.</p>
+    </div>
+    <div class="card">
+      <div class="icon">📊</div>
+      <h3>Statistics Dashboard</h3>
+      <p>Weekly and all-time performance metrics. Distance totals, streaks, and effort trends at a glance.</p>
+    </div>
+    <div class="card">
+      <div class="icon">💡</div>
+      <h3>Training Tips</h3>
+      <p>Rotating advice on shoes, nutrition, pacing, recovery, and race-day preparation. A coach in your pocket.</p>
+    </div>
+    <div class="card">
+      <div class="icon">📶</div>
+      <h3>Offline-First</h3>
+      <p>Works fully offline — no internet required. IndexedDB on web, SQLite on mobile. Optional Firebase cloud sync.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Training Phases -->
+<section id="phases">
+  <h2>Training Plan</h2>
+  <p class="subtitle">8 months. 3 phases. One finish line — October 11, 2026, Melbourne Half Marathon 🏃</p>
+  <div class="phase-grid">
+    <div class="phase phase-base">
+      <h3>🟢 Base Building</h3>
+      <div class="period">February – April 2026</div>
+      <ul>
+        <li>Gradual mileage increase</li>
+        <li>Easy runs 2–3× per week</li>
+        <li>Progressive long runs</li>
+        <li>Building aerobic base</li>
+        <li>Establishing routine</li>
+      </ul>
+    </div>
+    <div class="phase phase-strength">
+      <h3>🟠 Strength & Power</h3>
+      <div class="period">May – July 2026</div>
+      <ul>
+        <li>Intervals and tempo runs</li>
+        <li>Hill repeats</li>
+        <li>Increased mileage 3–4× per week</li>
+        <li>Gym/strength cross-training</li>
+        <li>Building speed and endurance</li>
+      </ul>
+    </div>
+    <div class="phase phase-taper">
+      <h3>🔵 Taper & Peak</h3>
+      <div class="period">August – October 2026</div>
+      <ul>
+        <li>Peak mileage then gradual taper</li>
+        <li>Race-pace practice sessions</li>
+        <li>Reduced volume, maintained intensity</li>
+        <li>Mental preparation and strategy</li>
+        <li>Race day: Oct 11, 2026 🏁</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Fader Engine -->
+<section id="fader">
+  <h2>Built with the Fader Engine</h2>
+  <p class="subtitle">This app was generated from a <a href="https://github.com/nzicecool/fader">.fdr constraint file</a> — vibe-based sliders that define the entire application's feel and behaviour.</p>
+
+  <h3 style="color:var(--text-bright);font-size:1.5rem;margin:2rem 0 1rem;text-align:center">UI Mix — Look & Feel</h3>
+  <div class="fader-grid">
+    <div class="fader-param">
+      <div class="label">Density</div>
+      <div class="value">55</div>
+      <div class="bar-track"><div class="bar-fill fill-emerald" style="width:55%"></div></div>
+      <div class="rationale">Enough data to be useful without feeling dense. Not a dashboard, not a landing page.</div>
+    </div>
+    <div class="fader-param">
+      <div class="label">Pop</div>
+      <div class="value">40</div>
+      <div class="bar-track"><div class="bar-fill fill-amber" style="width:40%"></div></div>
+      <div class="rationale">Soft emerald and amber accents. Calm and motivating, not flashy.</div>
+    </div>
+    <div class="fader-param">
+      <div class="label">Warmth</div>
+      <div class="value">65</div>
+      <div class="bar-track"><div class="bar-fill fill-emerald" style="width:65%"></div></div>
+      <div class="rationale">Rounded corners, soft shadows, earth-tone accents. A coaching companion, not a clinical tool.</div>
+    </div>
+    <div class="fader-param">
+      <div class="label">Strictness</div>
+      <div class="value">60</div>
+      <div class="bar-track"><div class="bar-fill fill-blue" style="width:60%"></div></div>
+      <div class="rationale">Consistent card layout with organic elements. Professional but approachable.</div>
+    </div>
+    <div class="fader-param">
+      <div class="label">Motion</div>
+      <div class="value">45</div>
+      <div class="bar-track"><div class="bar-fill fill-cyan" style="width:45%"></div></div>
+      <div class="rationale">Smooth transitions, subtle hover states, animated progress. Nothing jarring.</div>
+    </div>
+  </div>
+
+  <h3 style="color:var(--text-bright);font-size:1.5rem;margin:2.5rem 0 1rem;text-align:center">Data Mix — Behaviour & Storage</h3>
+  <div class="fader-grid">
+    <div class="fader-param">
+      <div class="label">Persistence</div>
+      <div class="value">75</div>
+      <div class="bar-track"><div class="bar-fill fill-emerald" style="width:75%"></div></div>
+      <div class="rationale">Local-first with cloud-ready. IndexedDB/SQLite primary, Firebase sync infrastructure built in.</div>
+    </div>
+    <div class="fader-param">
+      <div class="label">Reactivity</div>
+      <div class="value">30</div>
+      <div class="bar-track"><div class="bar-fill fill-blue" style="width:30%"></div></div>
+      <div class="rationale">Load on open, refresh on action. No real-time subscriptions. Eventual sync when enabled.</div>
+    </div>
+    <div class="fader-param">
+      <div class="label">Privacy</div>
+      <div class="value">50</div>
+      <div class="bar-track"><div class="bar-fill fill-amber" style="width:50%"></div></div>
+      <div class="rationale">No login for local mode. Optional email/Google OAuth for cloud sync. Row-level security when enabled.</div>
+    </div>
+    <div class="fader-param">
+      <div class="label">Complexity</div>
+      <div class="value">35</div>
+      <div class="bar-track"><div class="bar-fill fill-purple" style="width:35%"></div></div>
+      <div class="rationale">Flat-ish data model — profile, schedule days, logs, overrides. No complex joins needed.</div>
+    </div>
+  </div>
+
+  <h3 style="color:var(--text-bright);font-size:1.25rem;margin:2rem 0 1rem;text-align:center">How Fader Engine Shaped the Code</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="icon">🎨</div>
+      <h3>Warmth → UI Tokens</h3>
+      <p><code>rounded-xl</code> cards, <code>rounded-2xl</code> modals, <code>shadow-sm</code> elevation. Emerald primary, amber accent. Friendly coaching feel throughout.</p>
+    </div>
+    <div class="card">
+      <div class="icon">💾</div>
+      <h3>Persistence → Storage Layer</h3>
+      <p><code>StorageAdapter</code> interface in core package. Dexie.js (IndexedDB) on web, expo-sqlite on mobile. Cloud sync built but optional.</p>
+    </div>
+    <div class="card">
+      <div class="icon">📐</div>
+      <h3>Strictness → Component Structure</h3>
+      <p>Consistent card-grid layout across all views. Aligned spacing, predictable patterns. Organic hero sections break the grid where it counts.</p>
+    </div>
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h3>Reactivity → Data Flow</h3>
+      <p>Zustand stores load on mount, refresh on user action. No WebSockets, no subscriptions. Simple, predictable, battery-friendly on mobile.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔒</div>
+      <h3>Privacy → Auth Design</h3>
+      <p>Zero auth in local mode. Cloud sync adds optional OAuth. User chooses their privacy level — the app works either way.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🧩</div>
+      <h3>Complexity → Architecture</h3>
+      <p>Monorepo with shared core package. Flat data model (4 entities). No microservices, no message queues. Simple by design.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Architecture -->
+<section id="architecture">
+  <h2>Architecture</h2>
+  <p class="subtitle">Monorepo. Shared core. Platform-specific shells.</p>
+
+  <div class="arch-diagram">
+<pre>
+<span class="highlight">couch-to-mcg/</span>
+├── <span class="highlight">packages/core/</span>          # Shared business logic
+│   └── src/
+│       ├── types/             # TypeScript interfaces
+│       ├── constants/         # Phases, activities, tips
+│       ├── services/          # Schedule generator, stats calculator
+│       └── storage/           # StorageAdapter interface
+│
+├── <span class="highlight">packages/web/</span>           # React 19 + Vite
+│   └── src/
+│       ├── components/        # UI components
+│       ├── storage/           # IndexedDB (Dexie.js)
+│       ├── store/             # Zustand state management
+│       └── services/          # Firebase sync (optional)
+│
+└── <span class="highlight">packages/mobile/</span>        # React Native + Expo
+    └── src/
+        ├── screens/           # App screens
+        ├── components/        # Reusable components
+        ├── storage/           # SQLite (expo-sqlite)
+        └── store/             # Zustand state management
+</pre>
+  </div>
+
+  <table class="comparison">
+    <thead>
+      <tr><th>Layer</th><th>Web</th><th>Mobile</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Framework</td><td>React 19 + Vite</td><td>React Native (Expo 52)</td></tr>
+      <tr><td>Language</td><td colspan="2" style="text-align:center">TypeScript (strict mode)</td></tr>
+      <tr><td>Styling</td><td>TailwindCSS</td><td>StyleSheet (Tailwind-like)</td></tr>
+      <tr><td>State</td><td colspan="2" style="text-align:center">Zustand</td></tr>
+      <tr><td>Storage</td><td>IndexedDB (Dexie.js)</td><td>SQLite (expo-sqlite)</td></tr>
+      <tr><td>Cloud Sync</td><td colspan="2" style="text-align:center">Firebase Firestore (optional)</td></tr>
+      <tr><td>Monorepo</td><td colspan="2" style="text-align:center">pnpm workspaces</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Quick Start -->
+<section id="quickstart">
+  <h2>Quick Start</h2>
+  <p class="subtitle">From clone to running in under 2 minutes.</p>
+
+  <div class="step-grid">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h4>Clone & Install</h4>
+      <p>Clone the repo and install dependencies with pnpm.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h4>Build Core</h4>
+      <p>Build the shared core package that web and mobile both depend on.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h4>Run Web App</h4>
+      <p>Start the dev server. Open localhost:5173. Done.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h4>Run Mobile App</h4>
+      <p>Start Expo and scan the QR code with Expo Go on your phone.</p>
+    </div>
+  </div>
+
+  <div class="code-block">
+<pre><span class="comment"># Prerequisites: Node.js 18+, pnpm 8+</span>
+<span class="cmd">npm install -g pnpm</span>
+
+<span class="comment"># Clone and install</span>
+<span class="cmd">git clone https://github.com/k6aw12e/couch-to-mcg.git</span>
+<span class="cmd">cd couch-to-mcg</span>
+<span class="cmd">pnpm install</span>
+
+<span class="comment"># Build the shared core package</span>
+<span class="cmd">pnpm build:core</span>
+
+<span class="comment"># Start web dev server</span>
+<span class="cmd">pnpm dev:web</span>
+<span class="comment"># → http://localhost:5173</span>
+
+<span class="comment"># Start mobile dev server</span>
+<span class="cmd">pnpm dev:mobile</span>
+<span class="comment"># → Scan QR with Expo Go</span>
+
+<span class="comment"># Production build (web)</span>
+<span class="cmd">pnpm build:web</span></pre>
+  </div>
+
+  <div class="pills">
+    <div class="pill"><span class="dot dot-green"></span>React 19</div>
+    <div class="pill"><span class="dot dot-green"></span>Vite</div>
+    <div class="pill"><span class="dot dot-blue"></span>TypeScript</div>
+    <div class="pill"><span class="dot dot-blue"></span>Zustand</div>
+    <div class="pill"><span class="dot dot-amber"></span>TailwindCSS</div>
+    <div class="pill"><span class="dot dot-green"></span>Dexie.js</div>
+    <div class="pill"><span class="dot dot-blue"></span>expo-sqlite</div>
+    <div class="pill"><span class="dot dot-amber"></span>Expo 52</div>
+    <div class="pill"><span class="dot dot-green"></span>pnpm Workspaces</div>
+    <div class="pill"><span class="dot dot-blue"></span>Firebase (optional)</div>
+  </div>
+</section>
+
+<!-- Raspberry Pi -->
+<section id="rpi">
+  <h2>Raspberry Pi Ready 🥧</h2>
+  <p class="subtitle">Self-host the web app on a Pi. Runs great on Pi 3B+ (1GB), flies on Pi 4.</p>
+  <div class="card-grid">
+    <div class="card">
+      <div class="icon">🥧</div>
+      <h3>Pi 3B+ (1GB)</h3>
+      <p>✅ Works. Builds are slow (~5 min), but runs fine for personal use.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🥧</div>
+      <h3>Pi 4 (4GB)</h3>
+      <p>✅ Recommended. Fast builds (~1 min), smooth serving.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔄</div>
+      <h3>Auto-Start</h3>
+      <p>Systemd service starts on boot. Auto-update script available for daily pulls.</p>
+    </div>
+  </div>
+  <div class="code-block">
+<pre><span class="comment"># Build and serve on Raspberry Pi</span>
+<span class="cmd">pnpm install && pnpm build:core && pnpm build:web</span>
+
+<span class="comment"># Serve with lightweight HTTP server</span>
+<span class="cmd">npx serve -s packages/web/dist -l 5000</span>
+
+<span class="comment"># Or run as systemd service (auto-start on boot)</span>
+<span class="cmd">sudo cp couch-to-mcg.service /etc/systemd/system/</span>
+<span class="cmd">sudo systemctl enable couch-to-mcg</span>
+<span class="cmd">sudo systemctl start couch-to-mcg</span></pre>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="text-align:center;padding-bottom:4rem">
+  <h2>Ready to Train?</h2>
+  <p class="subtitle">Race day: October 11, 2026 — Melbourne Half Marathon 🏁</p>
+  <div class="cta" style="margin-top:2rem">
+    <a href="https://github.com/k6aw12e/couch-to-mcg" class="primary">View on GitHub</a>
+    <a href="https://github.com/nzicecool/fader" class="secondary">Fader Engine ↗</a>
+  </div>
+</section>
+
+<footer>
+  <p>Built with 🏃 by <a href="https://github.com/nzicecool">nzicecool</a> · Generated with <a href="https://github.com/nzicecool/fader">Fader Engine</a> · Licensed under MIT</p>
+  <p style="margin-top:.5rem"><a href="https://github.com/k6aw12e/couch-to-mcg">GitHub</a> · <a href="#fader">Fader Engine</a> · <a href="#architecture">Architecture</a></p>
+</footer>
+
+</body>
+</html>
