@@ -382,7 +382,7 @@ Firebase sync is ready to configure:
 
 ## Fader Engine Parameters
 
-This app was generated using the [Fader Engine](https://github.com/nzicecool/couch-to-mcg) with these parameters:
+This app was generated using the [Fader Engine](https://github.com/nzicecool/fader) with these parameters:
 
 | Slider | Value | Rationale |
 |--------|-------|-----------|
